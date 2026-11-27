@@ -120,7 +120,7 @@ source .venv/bin/activate
 which python            # 必须是 .venv/bin/python，否则 python build_index.py 会报 ModuleNotFoundError
 pip install -r requirements.txt        # 已含 openai / chromadb / pysqlite3-binary
 
-python build_index.py                  # corpus/*.md → 130 块 → chroma/
+python build_index.py                  # corpus/*.md → 179 块 → chroma/（2026-11-27 复核修正：D12 改 500 字切分后是 179 块，130 是 D8 的旧数字；此后未再重建）
 python search_test.py                  # 检索 top-5，打印距离
 ```
 
