@@ -55,7 +55,8 @@
 - [x] 第 2 周（D8–D14 全部完成）
 - [x] D15 上下文收集器：一次调用返回指标 + 日志聚合 + runbook 检索（475 条 / 5xx 23 / 慢 134，耗时 22.8s）（[src/collector.py](src/collector.py) · [notes/D15.md](notes/D15.md)）
 - [x] D16 根因分析：证据包 → 3 条假设 + 建议动作 + 依据，实跑 **29.1s**；自带**程序化证据校验**（数值引用池 31 个，主因必须引用 ≥2 个真实数值，编数字/空话拦截，排除型结论豁免），规则自测 5/5（[src/analyzer.py](src/analyzer.py) · [notes/D16.md](notes/D16.md)）
-- [ ] 第 3 周（D15、D16 已完成，D17 起）
+- [x] D17 运维助手 CLI：`analyze` / `exec` 双子命令，**默认 dry-run、`--confirm` 才真执行** + 危险命令黑名单（单测 7/7）；实跑 **14.95s**、证据校验 1 次通过（数值池 28 个）（[src/ops_helper.py](src/ops_helper.py) · [notes/D17.md](notes/D17.md)）
+- [ ] 第 3 周（D15–D17 已完成，D18 起）
 
 ## 评测结果
 
@@ -88,7 +89,7 @@
 |---|---|---|
 | 第 1 周 | 能在 1 分钟内说清「系统健康吗，依据是哪三个指标」 | ✅ |
 | 第 2 周 | recall@5 ≥ 0.8，5 条无答案样本至少 4 条正确拒答 | ✅ recall@5 **0.867 / 0.933**，拒答 **5/5** |
-| 第 3 周 | 端到端能跑通，有 10 次注入实验的 MTTR 对比数据 | 进行中 |
+| 第 3 周 | 端到端能跑通，有 10 次注入实验的 MTTR 对比数据 | 端到端已跑通（D15–D17：收集 → 分析 → CLI + dry-run）；待 D18 实验数据 |
 
 ## 三条铁律
 
@@ -110,5 +111,7 @@ docker compose up -d                            # 起 Prometheus + Grafana + Ale
 
 curl -s localhost:8000/metrics | grep app_      # 看指标
 jq 'select(.latency_ms > 500)' app.log          # 筛慢请求
-python ops_helper.py analyze --alert HighLatency # AI 分析
+python ops_helper.py analyze --alert HighLatency # AI 分析（加 --save result.json 存完整结果）
+python ops_helper.py exec --alert HighLatency    # 只打印建议动作（dry-run）
+python ops_helper.py exec --alert HighLatency --confirm   # 真执行（危险命令仍被拦）
 ```

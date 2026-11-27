@@ -121,10 +121,12 @@
 - [x] 加**程序化证据校验**（手册示例没有，必须补）：主因必须引用 ≥2 个证据包里的真实数值；空话（较多/显著/明显）与编造数字拦截；排除型结论豁免；危险动作黑名单丢弃。规则自测 5/5
 - [!] 已知局限：模型仍漏 5xx 维度（现场 23 条 / 错误率 4.64%）；建议动作 `curl localhost/slow` 会真触发慢请求，黑名单拦不住「有副作用」命令 → 留给 D17「默认不执行 + `--confirm`」解决
 
-### D17 · 1.5h
-- [ ] 包成 CLI：`ops-helper analyze --alert xxx`
-- [ ] 危险动作只打印不执行，必须 `--confirm` 才真跑
-- [ ] 产出：端到端能跑一遍
+### D17 · 1.5h ✅（11-27）
+- [x] 包成 CLI：入口是 `python ops_helper.py analyze --alert xxx`（**不是** `ops-helper`——那只是 argparse 的显示名），两个子命令 `analyze` / `exec`
+- [x] 危险动作只打印不执行，必须 `--confirm` 才真跑 —— `exec` 不带 `--confirm` 输出 `[dry-run] 将执行：…` 且 `EXIT=0`；黑名单单测 7/7（放行 `df -h` / `ss -tlnp | grep 8080` / `curl /slow`，拦截 `rm -rf` / `systemctl restart` / `kill -9` / `shutdown`）
+- [x] 产出：端到端跑通 —— `analyze --save result.json` 实跑 **14.95s**（复跑 10.05s）、校验 1 次通过（数值池 28 个）、JSON 三键 `alert`/`bundle`/`analysis` 完整；分析与校验失败时 `exec` 直接 `EXIT=1` 不执行任何动作
+- [!] 助手动作命令质量不稳定，需人工核对端口/对象：`ss -tlnp | grep aiops-traffic.service` → `exit=1`（`ss` 输出进程名不是 unit 名）、`curl http://localhost/slow` → `exit=7`（业务在 8000 端口）。这正说明 dry-run 必要，但动作仍需人看
+- [!] 已知局限：黑名单是纯关键词匹配，`bash -c 'rm -rf /'`、`echo ... | base64 -d | sh` 能绕过；`--confirm` 执行走 `shell=True` 无沙箱；`exec` 重新收集证据不复用 `analyze` 的 `result.json`，单次 10~15s
 
 ### D18 · 1.5h
 - [ ] 故障注入实验 ×10：每次记录「有助手 / 没助手」的定位耗时

@@ -37,3 +37,7 @@ corpus_stats.json
 *.swp
 *.swo
 google-sre-book/
+
+# 本地工具/交接文档（不属于项目，不进仓库）
+.qoder-credits/
+LobeHub自托管-交接文档.md

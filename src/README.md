@@ -20,6 +20,7 @@
 | D14 | 冻结版本：重跑复现全部检索指标，答案均分重新独立评分为 **1.933**（29/15）；代码无变更 | ✅ |
 | D15 | 上下文收集器 `collect(alert)`：指标（query_range 压缩）+ 日志聚合 + runbook 检索 | ✅ |
 | D16 | 根因分析 `analyze(bundle)`：3 条假设 + 建议动作 + 依据；**程序化证据校验**（数值池比对 / 主因强制引用 / 排除型豁免 / 危险动作过滤） | ✅ |
+| D17 | 运维助手 CLI `ops_helper.py`：`analyze` / `exec` 双模式，**默认 dry-run、`--confirm` 才执行** + 危险命令黑名单（7/7） | ✅ |
 
 ## 目录
 
@@ -36,6 +37,7 @@ src/
 ├── rag_service.py           # D13：对外统一入口 ask(question) -> {answer, citations, confidence, ok}
 ├── collector.py              # D15：上下文收集器 collect(alert) -> {告警, 指标, 日志, 相关文档, 耗时}
 ├── analyzer.py               # D16：根因分析 analyze(bundle) -> 3 条假设 + 动作 + 证据校验
+├── ops_helper.py             # D17：运维助手 CLI（analyze / exec，默认 dry-run）
 ├── requirements.txt
 ├── README.md
 └── monitoring/             # D2 起：Prometheus + Grafana + Alertmanager
@@ -66,6 +68,21 @@ uvicorn app:app --host 0.0.0.0 --port 8000
 cd ~/aiops
 docker compose up -d
 ```
+
+运维助手 CLI（**先激活 venv**；入口是 `python ops_helper.py`，不是 `ops-helper`）：
+
+```bash
+# 1. 分析告警根因，并把完整结果存成 JSON（alert + bundle + analysis）
+python ops_helper.py analyze --alert HighLatency --save result.json
+
+# 2. 只打印建议动作，不执行（默认 dry-run）
+python ops_helper.py exec --alert HighLatency
+
+# 3. 真执行（危险命令仍会被黑名单拦下）
+python ops_helper.py exec --alert HighLatency --confirm
+```
+
+用 `su - shawny` 身份跑：`--save` 生成的文件属主跟着当前用户，root 跑一次，shawny 下次就写不进去（`PermissionError: [Errno 13]`）。
 
 ## 接口
 
@@ -139,4 +156,23 @@ python analyzer.py                            # 收证据包 → 调模型 → �
 | 动作过滤 | `DANGER_WORDS` 黑名单（reboot / rm -rf / kill -9 …）命中即丢弃并打印 |
 
 实跑：29.1s，1 次通过，数值池 31 个；规则自测 5 条（真数值通过 / 空话拦 / 排除型通过 / 模糊词拦 / 编数字拦）全部符合预期。
+
+## D17：运维助手 CLI（第 3 周）
+
+> 对应笔记：[notes/D17.md](../notes/D17.md) · 手册：[handbook/W3-第3周.md](../handbook/W3-第3周.md)
+
+`ops_helper.py` 把 D15 + D16 串成一条命令（用法见上面「怎么跑」）。安全设计是**两层，各管一件事**：
+
+| 层 | 管什么 | 做法 |
+|---|---|---|
+| 黑名单 `is_safe()` | 只管**破坏性**：rm / reboot / shutdown / halt / poweroff / kill / pkill / killall / systemctl restart\|stop\|disable / drop / truncate / mkfs / dd if= | 命中即拦截，dry-run 也不打印成「将执行」 |
+| 默认 dry-run | 管**有副作用但不破坏**：`curl /slow` 会真发一次慢请求 | 不带 `--confirm` 一律只打印；带了才 `subprocess.run(shell=True, timeout=30)` |
+
+再加一条：分析没通过证据校验（`ok=False`）→ `exec` 直接 `return 1`，**一条动作都不执行**。
+
+实测（2026-11-27）：`analyze` **14.95s**（复跑 10.05s）、数值池 **28**、校验 1 次通过、`--save` 产出 `alert`/`bundle`/`analysis` 三键；`exec` 不带 `--confirm` 输出 `[dry-run] 将执行：…` 且 `EXIT=0`；黑名单单测 **7/7**。
+
+**最重要的一条经验**：dry-run 真正兜的**不是**黑名单里的危险命令，而是「看着对、实际跑不通」的命令——模型给过 `ss -tlnp | grep 'aiops-traffic.service'`（`exit=1`，`ss` 列的是进程名不是 unit 名，正确写法 `ss -tlnp | grep -E '8000|8001'`）和 `curl http://localhost/slow`（`exit=7`，业务在 **8000** 端口，80 上没有服务）。所以动作**必须人工核对端口和对象**，不能照抄。
+
+依赖：只用标准库 `argparse` / `json` / `subprocess` / `sys`，`requirements.txt` 无新增。
 
