@@ -18,7 +18,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: "admin"
       # 关闭匿名访问，但允许嵌入
       GF_ANALYTICS_REPORTING_ENABLED: "false"
     volumes:
