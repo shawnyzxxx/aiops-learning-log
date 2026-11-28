@@ -1,0 +1,156 @@
+{
+  "alert": {
+    "name": "HighErrorRate",
+    "severity": "warning",
+    "summary": ""
+  },
+  "bundle": {
+    "告警": {
+      "名称": "HighErrorRate",
+      "级别": "warning",
+      "摘要": "",
+      "触发时间": "2026-11-28T17:53:21"
+    },
+    "指标": {
+      "QPS": {
+        "最小": 0.5622,
+        "最大": 2.9778,
+        "平均": 1.6239,
+        "最新": 1.2222
+      },
+      "P95延迟(秒)": {
+        "最小": 0.71,
+        "最大": 0.9355,
+        "平均": 0.8579,
+        "最新": 0.865
+      },
+      "5xx错误率": {
+        "最小": 0.0,
+        "最大": 0.3636,
+        "平均": 0.0714,
+        "最新": 0.0182
+      },
+      "服务存活": {
+        "最小": 0.0,
+        "最大": 1.0,
+        "平均": 0.9524,
+        "最新": 1.0
+      }
+    },
+    "日志": {
+      "窗口内日志条数": 983,
+      "5xx条数": 82,
+      "慢请求条数(>500ms)": 224,
+      "5xx样例": [
+        {
+          "ts": "2026-11-28T17:52:24",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "ada67047",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 3.0,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:52:51",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "a28d83fa",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 1.7,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:53:18",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "fccf6bc5",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 2.5,
+          "client": "127.0.0.1"
+        }
+      ],
+      "慢请求样例": [
+        {
+          "ts": "2026-11-28T17:53:16",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "04ebec7a",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 516.0,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:53:18",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "1e7c1990",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 636.7,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:53:21",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "5a7797e8",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 743.2,
+          "client": "127.0.0.1"
+        }
+      ]
+    },
+    "相关文档": [
+      {
+        "摘要": "排查 `HighErrorRate` 告警的步骤首先需要查看告警的 `summary`，了解当前错误率超过阈值的情况。由于 `HighErrorRate` 规则的 `detail` 信息是 null，因此需要进一步检查具体的错误情况。可以查看应用的日志，特别是与错误处理相关的日志，来确定具体的错误原因和频率。此外，还需要检查 Prometheus 的监控数据，确认错误率是否持续超过阈值，并分析是否有特定的请求或操作导致了高错误率。",
+        "来源": [
+          "D04.md",
+          "D05.md"
+        ]
+      }
+    ],
+    "收集耗时秒": 16.97
+  },
+  "analysis": {
+    "ok": true,
+    "summary": "高错误率主要由慢请求引起，且存在5xx错误。",
+    "hypotheses": [
+      {
+        "cause": "慢请求导致5xx错误率升高",
+        "likelihood": 0.8,
+        "evidence": "最新P95延迟(0.865秒)接近阈值，慢请求条数(224)较多，5xx错误率(0.0182)虽低但有上升趋势"
+      },
+      {
+        "cause": "系统资源瓶颈",
+        "likelihood": 0.6,
+        "evidence": "QPS(1.2222)较平均值下降，服务存活率(1.0)稳定，但未见直接资源耗尽日志"
+      },
+      {
+        "cause": "配置问题",
+        "likelihood": 0.3,
+        "evidence": "未见明显异常日志，但5xx错误率(0.0182)和P95延迟(0.865秒)异常，需进一步排查配置"
+      }
+    ],
+    "actions": [
+      "ss -tlnp",
+      "df -h"
+    ],
+    "confidence": 0.7,
+    "dropped_actions": [],
+    "cited_pool_size": 30,
+    "attempts": [
+      {
+        "attempt": 1,
+        "stage": "pass",
+        "detail": "证据校验通过"
+      }
+    ],
+    "raw": "{\n  \"summary\": \"高错误率主要由慢请求引起，且存在5xx错误。\",\n  \"hypotheses\": [\n    {\"cause\": \"慢请求导致5xx错误率升高\", \"likelihood\": 0.8, \"evidence\": \"最新P95延迟(0.865秒)接近阈值，慢请求条数(224)较多，5xx错误率(0.0182)虽低但有上升趋势\"},\n    {\"cause\": \"系统资源瓶颈\", \"likelihood\": 0.6, \"evidence\": \"QPS(1.2222)较平均值下降，服务存活率(1.0)稳定，但未见直接资源耗尽日志\"},\n    {\"cause\": \"配置问题\", \"likelihood\": 0.3, \"evidence\": \"未见明显异常日志，但5xx错误率(0.0182)和P95延迟(0.865秒)异常，需进一步排查配置\"}\n  ],\n  \"actions\": [\"ss -tlnp\", \"df -h\"],\n  \"confidence\": 0.7\n}"
+  }
+}

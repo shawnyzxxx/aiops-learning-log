@@ -1,0 +1,155 @@
+{
+  "alert": {
+    "name": "AppDown",
+    "severity": "warning",
+    "summary": ""
+  },
+  "bundle": {
+    "告警": {
+      "名称": "AppDown",
+      "级别": "warning",
+      "摘要": "",
+      "触发时间": "2026-11-28T17:49:07"
+    },
+    "指标": {
+      "QPS": {
+        "最小": 0.2444,
+        "最大": 2.8667,
+        "平均": 1.4035,
+        "最新": 0.2444
+      },
+      "P95延迟(秒)": {
+        "最小": 0.7625,
+        "最大": 0.9389,
+        "平均": 0.8441,
+        "最新": 0.9167
+      },
+      "5xx错误率": {
+        "最小": 0.0123,
+        "最大": 0.3596,
+        "平均": 0.0483,
+        "最新": 0.0909
+      },
+      "服务存活": {
+        "最小": 0.0,
+        "最大": 1.0,
+        "平均": 0.9524,
+        "最新": 1.0
+      }
+    },
+    "日志": {
+      "窗口内日志条数": 853,
+      "5xx条数": 52,
+      "慢请求条数(>500ms)": 163,
+      "5xx样例": [
+        {
+          "ts": "2026-11-28T17:47:40",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "f42cf015",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 2.5,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:48:06",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "3be88316",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 2.0,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:48:50",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "7336802f",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 7.9,
+          "client": "127.0.0.1"
+        }
+      ],
+      "慢请求样例": [
+        {
+          "ts": "2026-11-28T17:48:53",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "aa660e71",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 742.0,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:48:56",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "1ad8dfa6",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 594.0,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:49:02",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "37693630",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 992.9,
+          "client": "127.0.0.1"
+        }
+      ]
+    },
+    "相关文档": [
+      {
+        "摘要": "AppDown 告警的排查步骤首先需要确认被监控对象是否存活，即服务是否在运行。可以通过以下步骤进行排查：\n1. 使用 `ss -tlnp | grep 8000` 检查端口是否在监听。\n2. 使用 `curl localhost:8000/metrics` 检查本地是否能获取到数据。\n如果这两步都通过，那么可以进一步怀疑 Prometheus 是否正常工作。",
+        "来源": [
+          "D02.md"
+        ]
+      }
+    ],
+    "收集耗时秒": 26.21
+  },
+  "analysis": {
+    "ok": true,
+    "summary": "服务存活率高，但存在高延迟和5xx错误，可能与慢请求或服务内部处理问题有关。",
+    "hypotheses": [
+      {
+        "cause": "慢请求导致服务压力增大",
+        "likelihood": 0.8,
+        "evidence": "P95延迟(秒)的最新值为0.9167，接近上限；慢请求条数(>500ms)为163，数量较多"
+      },
+      {
+        "cause": "服务内部处理问题",
+        "likelihood": 0.6,
+        "evidence": "5xx错误率的最新值为0.0909，虽然不高但存在；QPS的最新值为0.2444，较低"
+      },
+      {
+        "cause": "网络延迟或外部依赖问题",
+        "likelihood": 0.2,
+        "evidence": "无直接证据表明网络延迟或外部依赖问题，但需要进一步排查"
+      }
+    ],
+    "actions": [
+      "ss -tlnp | grep 8000",
+      "curl localhost:8000/metrics"
+    ],
+    "confidence": 0.6,
+    "dropped_actions": [],
+    "cited_pool_size": 29,
+    "attempts": [
+      {
+        "attempt": 1,
+        "stage": "pass",
+        "detail": "证据校验通过"
+      }
+    ],
+    "raw": "{\n  \"summary\": \"服务存活率高，但存在高延迟和5xx错误，可能与慢请求或服务内部处理问题有关。\",\n  \"hypotheses\": [\n    {\"cause\": \"慢请求导致服务压力增大\", \"likelihood\": 0.8, \"evidence\": \"P95延迟(秒)的最新值为0.9167，接近上限；慢请求条数(>500ms)为163，数量较多\"},\n    {\"cause\": \"服务内部处理问题\", \"likelihood\": 0.6, \"evidence\": \"5xx错误率的最新值为0.0909，虽然不高但存在；QPS的最新值为0.2444，较低\"},\n    {\"cause\": \"网络延迟或外部依赖问题\", \"likelihood\": 0.2, \"evidence\": \"无直接证据表明网络延迟或外部依赖问题，但需要进一步排查\"}\n  ],\n  \"actions\": [\"ss -tlnp | grep 8000\", \"curl localhost:8000/metrics\"],\n  \"confidence\": 0.6\n}"
+  }
+}

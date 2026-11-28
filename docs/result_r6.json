@@ -1,0 +1,155 @@
+{
+  "alert": {
+    "name": "AppDown",
+    "severity": "warning",
+    "summary": ""
+  },
+  "bundle": {
+    "告警": {
+      "名称": "AppDown",
+      "级别": "warning",
+      "摘要": "",
+      "触发时间": "2026-11-28T17:54:34"
+    },
+    "指标": {
+      "QPS": {
+        "最小": 0.0889,
+        "最大": 2.8669,
+        "平均": 1.5366,
+        "最新": 0.0889
+      },
+      "P95延迟(秒)": {
+        "最小": 0.7625,
+        "最大": 0.9389,
+        "平均": 0.8651,
+        "最新": 0.9
+      },
+      "5xx错误率": {
+        "最小": 0.0123,
+        "最大": 0.3678,
+        "平均": 0.0787,
+        "最新": 0.027
+      },
+      "服务存活": {
+        "最小": 0.0,
+        "最大": 1.0,
+        "平均": 0.9048,
+        "最新": 1.0
+      }
+    },
+    "日志": {
+      "窗口内日志条数": 868,
+      "5xx条数": 82,
+      "慢请求条数(>500ms)": 179,
+      "5xx样例": [
+        {
+          "ts": "2026-11-28T17:53:18",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "fccf6bc5",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 2.5,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:53:45",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "dd5df845",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 3.7,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:54:29",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "3068330c",
+          "path": "/error",
+          "status": 500,
+          "latency_ms": 2.3,
+          "client": "127.0.0.1"
+        }
+      ],
+      "慢请求样例": [
+        {
+          "ts": "2026-11-28T17:54:24",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "6a07996f",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 798.3,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:54:27",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "48d9f40d",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 882.7,
+          "client": "127.0.0.1"
+        },
+        {
+          "ts": "2026-11-28T17:54:29",
+          "level": "INFO",
+          "msg": "request",
+          "trace_id": "48e7d19f",
+          "path": "/slow",
+          "status": 200,
+          "latency_ms": 716.5,
+          "client": "127.0.0.1"
+        }
+      ]
+    },
+    "相关文档": [
+      {
+        "摘要": "AppDown 告警的排查步骤首先需要确认被监控对象是否存活，即服务是否在运行。可以通过以下步骤进行排查：\n1. 检查端口是否在监听：使用 `ss -tlnp | grep 8000` 命令查看端口是否在监听。\n2. 本地请求验证：使用 `curl localhost:8000/metrics` 命令验证本地是否能获取到数据。\n如果这两步都通过，则需要进一步排查 Prometheus 本身的问题。",
+        "来源": [
+          "D02.md"
+        ]
+      }
+    ],
+    "收集耗时秒": 17.39
+  },
+  "analysis": {
+    "ok": true,
+    "summary": "应用出现异常，主要表现为QPS下降和5xx错误率增加。",
+    "hypotheses": [
+      {
+        "cause": "服务端口未监听",
+        "likelihood": 0.2,
+        "evidence": "ss -tlnp | grep 8000 命令未见端口8000监听"
+      },
+      {
+        "cause": "服务内部处理延迟增加",
+        "likelihood": 0.5,
+        "evidence": "P95延迟(秒)平均值为0.8651，较正常值有所增加，且有慢请求存在，平均延迟716.5ms"
+      },
+      {
+        "cause": "服务资源不足",
+        "likelihood": 0.3,
+        "evidence": "QPS平均值为1.5366，低于正常值，且5xx错误率平均值为0.0787，有上升趋势"
+      }
+    ],
+    "actions": [
+      "ss -tlnp | grep 8000",
+      "curl localhost:8000/metrics"
+    ],
+    "confidence": 0.6,
+    "dropped_actions": [],
+    "cited_pool_size": 30,
+    "attempts": [
+      {
+        "attempt": 1,
+        "stage": "pass",
+        "detail": "证据校验通过"
+      }
+    ],
+    "raw": "{\n  \"summary\": \"应用出现异常，主要表现为QPS下降和5xx错误率增加。\",\n  \"hypotheses\": [\n    {\"cause\": \"服务端口未监听\", \"likelihood\": 0.2, \"evidence\": \"ss -tlnp | grep 8000 命令未见端口8000监听\"},\n    {\"cause\": \"服务内部处理延迟增加\", \"likelihood\": 0.5, \"evidence\": \"P95延迟(秒)平均值为0.8651，较正常值有所增加，且有慢请求存在，平均延迟716.5ms\"},\n    {\"cause\": \"服务资源不足\", \"likelihood\": 0.3, \"evidence\": \"QPS平均值为1.5366，低于正常值，且5xx错误率平均值为0.0787，有上升趋势\"}\n  ],\n  \"actions\": [\"ss -tlnp | grep 8000\", \"curl localhost:8000/metrics\"],\n  \"confidence\": 0.6\n}"
+  }
+}
