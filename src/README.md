@@ -21,6 +21,7 @@
 | D15 | 上下文收集器 `collect(alert)`：指标（query_range 压缩）+ 日志聚合 + runbook 检索 | ✅ |
 | D16 | 根因分析 `analyze(bundle)`：3 条假设 + 建议动作 + 依据；**程序化证据校验**（数值池比对 / 主因强制引用 / 排除型豁免 / 危险动作过滤） | ✅ |
 | D17 | 运维助手 CLI `ops_helper.py`：`analyze` / `exec` 双模式，**默认 dry-run、`--confirm` 才执行** + 危险命令黑名单（7/7） | ✅ |
+| D19 | MTTR 对比计算 `calc.py`：无/有助手均 ~0.5 分钟（0% 改善，自愈型故障），失败案例见主 README「效果验证」 | ✅ |
 
 ## 目录
 
@@ -38,6 +39,7 @@ src/
 ├── collector.py              # D15：上下文收集器 collect(alert) -> {告警, 指标, 日志, 相关文档, 耗时}
 ├── analyzer.py               # D16：根因分析 analyze(bundle) -> 3 条假设 + 动作 + 证据校验
 ├── ops_helper.py             # D17：运维助手 CLI（analyze / exec，默认 dry-run）
+├── calc.py                    # D19：MTTR 对比计算（D18 实验数据 → 均值/结论）
 ├── requirements.txt
 ├── README.md
 └── monitoring/             # D2 起：Prometheus + Grafana + Alertmanager
