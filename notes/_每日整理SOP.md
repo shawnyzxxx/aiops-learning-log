@@ -101,7 +101,7 @@ git status -sb | head -2                            # 确认 main...origin/main 
 | 项 | 值 |
 |---|---|
 | 虚拟机 | `192.168.223.129`（RHEL 9.6，root ssh 可进，项目属主 shawny） |
-| 项目 | 虚拟机 `/home/shawny/aiops` ｜ Windows `C:\Users\28446\Desktop\找工作` |
+| 项目 | 虚拟机 `/home/shawny/aiops` ｜ Windows `C:\Users\28446\Desktop\aiops` |
 | venv | `.venv`（Python 3.9.21）；**先 `source .venv/bin/activate` 再 `pip install`/`python`**，`which python` 自检 |
 | 系统 python 陷阱 | 未激活时 `python` = `/usr/bin/python`，看不到 venv 包 → `ModuleNotFoundError`；pip 会把包漏进 `~/.local` |
 | 端口 | 8000 业务 / 8001 receiver / 9090 Prometheus / 9093 Alertmanager / 3000 Grafana |

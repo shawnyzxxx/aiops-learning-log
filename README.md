@@ -128,7 +128,7 @@ python src/run_eval.py                           # 期望 recall@5 0.867 严格 
 |---|---|
 | 虚拟机 | VMware Workstation 17，RHEL 9.6，2 vCPU / 4 GB / 40 GB |
 | 地址 | `192.168.223.129`（NAT） |
-| 宿主机项目 | `C:\Users\28446\Desktop\找工作` |
+| 宿主机项目 | `C:\Users\28446\Desktop\aiops` |
 | 虚拟机项目 | `~/aiops` |
 
 ## 进度
