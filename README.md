@@ -154,7 +154,7 @@ python src/run_eval.py                           # 期望 recall@5 0.867 严格 
 - [x] D17 运维助手 CLI：`analyze` / `exec` 双子命令，**默认 dry-run、`--confirm` 才真执行** + 危险命令黑名单（单测 7/7）；实跑 **14.95s**、证据校验 1 次通过（数值池 28 个）（[src/ops_helper.py](src/ops_helper.py) · [notes/D17.md](notes/D17.md)）
 - [x] D18 故障注入 MTTR 实验：11 轮注入 3 轮有效计时 + 补测 6 轮（助手 4/6 触发，0 全对 3 部分 1 错误）；结论——自愈型故障 30 秒恢复，助手不缩短 MTTR，价值在自动产出带证据假设（[docs/experiment-d18.md](docs/experiment-d18.md) · [notes/D18.md](notes/D18.md)）
 - [x] D19 MTTR 对比计算：无/有助手均 ~0.5 分钟（**0% 改善**，自愈型故障所致），失败案例 r3/r2/r5 如实写入「效果验证」（[src/calc.py](src/calc.py) · [notes/D19.md](notes/D19.md)）
-- [ ] 第 3 周（D15–D19 已完成，D20 起）
+- [x] 第 3 周（D15–D21 全部完成：闭环 + 量化 + 对外材料；84 秒演示视频见[演示视频](#演示视频)）
 
 ## 评测结果
 
