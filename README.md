@@ -26,6 +26,12 @@
 | `docs/` | dashboard 截图、架构图、录屏 |
 | `eval/` | 评测集与打分结果（`questions.json` 完整版 / `eval_set.json` 严格口径输入 / `eval_set_d13.json` 等价来源口径 / `eval_result.json`、`eval_result_d13*.json` 实测结果） |
 
+## 演示视频
+
+[▶ 观看 84 秒演示（无声 + 字幕）](docs/demo.mp4)
+
+7 页幻灯片：架构图 → 告警日志 → 一键根因分析 → dry-run 安全执行 → RAG 评测数据 → 局限说明。画面数据全部来自虚拟机实测。
+
 ## 系统架构
 
 ```mermaid
