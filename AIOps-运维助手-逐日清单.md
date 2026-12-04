@@ -1,4 +1,4 @@
-# AIOps 三周速成 · 逐日清单
+# AIOps 运维助手 · 逐日清单
 
 > 用法：每天只做当天那一格，做完打勾。周日复盘时如果发现某天没打勾，**砍功能，不要延期**。
 >
@@ -61,7 +61,7 @@
 
 ## 第 2 周 · 让它「说得对」
 
-目标：一个带评测的 RAG。**这周是整个三周的重心。**
+目标：一个带评测的 RAG。**这是整个项目的重心。**
 
 ### D8 · 1.5h ✅（11-14）
 - [x] 语料按标题层级切分（不要固定长度硬切），用 embedding 入 Chroma
@@ -149,7 +149,7 @@
 ### D21 · 周日 4.5h
 - [ ] 写简历一页（用下面的模板）
 - [ ] 准备面试三问：召回怎么调、误操作怎么防、怎么证明有用
-- [ ] 总复盘：三周里哪一步最费时间，下次怎么省
+- [ ] 总复盘：项目里哪一步最费时间，下次怎么省
 
 ---
 
@@ -213,7 +213,7 @@
 | 主机指标 | `node_exporter` | 可选，本机实验可不装 |
 | 可视化 | Grafana | dashboard 用现成模板改，别从零画 |
 | 应用指标 | Python `prometheus-client` | 用 Histogram 而不是 Summary，P95 才准 |
-| 日志 | Python `logging` + JSON formatter，`jq` 查询 | **三周版别装 ELK/Loki** |
+| 日志 | Python `logging` + JSON formatter，`jq` 查询 | **本项目不装 ELK/Loki** |
 | 故障注入 | `stress-ng`、`tc`（iproute2）、`fallocate` | 在容器里注入更安全 |
 | 排查工具 | `top`/`htop`、`vmstat`、`iostat`（sysstat）、`ss`、`lsof`、`strace`、`journalctl` | Linux 性能工具全景图搜 Brendan Gregg |
 
@@ -222,7 +222,7 @@
 | 用途 | 主选 | 备选 / 说明 |
 |---|---|---|
 | 模型 API | DeepSeek / 通义 / 智谱（国内直连、便宜） | OpenAI 需网络条件；统一用 `openai` SDK 兼容层 |
-| 本地模型（合规/省钱） | Ollama + `qwen2.5:7b` | 三周版建议先用 API，省时间 |
+| 本地模型（合规/省钱） | Ollama + `qwen2.5:7b` | 本项目建议先用 API，省时间 |
 | 结构化输出 | 原生 JSON mode / function calling + `pydantic` 校验 | 再不行上 `instructor` |
 | 文本切分 | **自己写 50 行**（按标题层级） | 别用框架的固定长度 splitter |
 | Embedding | API embedding，或本地 `bge-m3` / `bge-small-zh` | 中文场景优先 bge 系列 |
@@ -230,13 +230,13 @@
 | 关键词检索 | `rank_bm25` + `jieba` 分词 | 混合检索是提升召回最便宜的一招 |
 | 重排（可选） | `bge-reranker-base` | 时间不够直接跳过 |
 | 重试 | `tenacity` | LLM 调用必须带退避重试 |
-| 调用日志 | 自己打 JSON：model、tokens、latency、cost | 别上 Langfuse，三周版太重 |
+| 调用日志 | 自己打 JSON：model、tokens、latency、cost | 别上 Langfuse，本项目用不上 |
 
 ### 四、第 3 周：串联 + 评测 + 交付
 
 | 用途 | 主选 | 说明 |
 |---|---|---|
-| 评测脚本 | **手写 Python** | `ragas` 依赖多容易卡，三周版不用 |
+| 评测脚本 | **手写 Python** | `ragas` 依赖多容易卡，本项目不用 |
 | 评测指标 | recall@k、MRR、答案分 0/1/2、拒答正确率 | 四个够用 |
 | 数据格式 | JSON + Markdown 表格 | 别上数据库 |
 | CLI | `argparse` 或 `typer` | 别上 Web 框架，CLI 演示更快 |
@@ -244,14 +244,14 @@
 | 架构图 | Excalidraw / draw.io | 手绘风格反而好看 |
 | 录屏 | OBS Studio / Windows Xbox Game Bar / macOS QuickTime | 90 秒，别配 BGM |
 
-### 五、明确不要碰（三周版）
+### 五、明确不要碰（本项目范围外）
 
 - ❌ LangChain / LlamaIndex —— 抽象层会吃掉你一半时间
 - ❌ Kubernetes / minikube —— 这版砍掉
 - ❌ ELK / Loki 集群 —— 用文件 + jq
 - ❌ Alertmanager 全套 —— 自己写 webhook 更可控
 - ❌ 各种「AIOps 平台」商业 demo —— 学不到东西
-- ❌ 论文和算法课 —— 三周版不做异常检测算法
+- ❌ 论文和算法课 —— 本项目不做异常检测算法
 - ❌ 一堆付费课 —— 官方文档 + 动手就够了
 
 ### 六、成本
@@ -303,8 +303,8 @@ D__ 日期：
 
 ## 简历模板（填数字）
 
-> 三周内独立实现最小 AIOps 闭环：自建 FastAPI 服务 + Prometheus/Grafana 可观测与告警，编写告警上下文自动收集器（指标 + 日志 + runbook 检索）；基于 __ 篇运维文档构建 RAG，recall@5 = __，__ 条评测集含 __ 条无答案样本、拒答正确 __ 条；封装为带 dry-run 与人工确认的运维助手，__ 次故障注入实验中平均定位时间由 __ 分钟降至 __ 分钟。
+> 独立实现最小 AIOps 闭环：自建 FastAPI 服务 + Prometheus/Grafana 可观测与告警，编写告警上下文自动收集器（指标 + 日志 + runbook 检索）；基于 __ 篇运维文档构建 RAG，recall@5 = __，__ 条评测集含 __ 条无答案样本、拒答正确 __ 条；封装为带 dry-run 与人工确认的运维助手，__ 次故障注入实验中平均定位时间由 __ 分钟降至 __ 分钟。
 
-面试被问「你才学三周」：
+面试被问「为什么只做了一条链路」：
 
-> 我知道三周不够，所以我只做了一条链路，把它做到底并且量了数据。K8s 和 IaC 我没碰，这块我进去再补。
+> 我选择聚焦一条完整链路，把它做到底并且量了数据。K8s 和 IaC 不在本项目范围内，这块我进去再补。

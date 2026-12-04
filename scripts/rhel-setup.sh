@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rhel-setup.sh — RHEL 9.x 学习环境初始化（AIOps 三周计划配套）
+# rhel-setup.sh — RHEL 9.x 学习环境初始化（AIOps 运维助手项目配套）
 #
 # 用法：sudo bash rhel-setup.sh [选项]
 #   --no-docker      跳过 Docker 安装（只用 podman 时）
